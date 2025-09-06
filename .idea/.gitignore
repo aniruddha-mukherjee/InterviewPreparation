@@ -1,0 +1,19 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Ignore compiled class files
+*.class
+
+# Ignore generated jar/war/ear files
+*.jar
+*.war
+*.ear
+
+# Ignore build directories
+/build/
+/target/
+/out/
+
+# Ignore IDE settings
+*.iml
+.vscode/
