@@ -7,7 +7,10 @@ public class RateLimiterServiceTest {
     @Test
     public void testBasic() {
         RateLimiterService rateLimiterService = RateLimiterService.getInstance();
-        rateLimiterService.registerRateLimiter(new CustomerNamePolicyKey("customer1"), new DefaultRateLimiter(new TokenBucketRateLimiterStrategy(5,1)));
-        rateLimiterService.registerRateLimiter(new CustomerNamePolicyKey("customer2"), new DefaultRateLimiter(new SlidingWindowRateLimiterStrategy(5,1)));
+        rateLimiterService.registerRateLimiter(new CustomerNamePolicyKey("customer1"), RateLimiterFactory.createRateLimiter(5,1, RateLimiterStrategyType.TOKEN_BUCKET));
+        rateLimiterService.registerRateLimiter(new CustomerNamePolicyKey("customer2"), RateLimiterFactory.createRateLimiter(5,1, RateLimiterStrategyType.SLIDING_WINDOW));
+
+
+        //rateLimiterService.allowRequest();
     }
 }

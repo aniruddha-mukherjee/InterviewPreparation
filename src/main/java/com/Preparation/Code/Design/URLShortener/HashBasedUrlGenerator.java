@@ -8,7 +8,7 @@ import java.time.Instant;
 public class HashBasedUrlGenerator implements IUrlGenerator{
 
     @Override
-    public String generate(String originalUrl) {
+    public String generate(String originalUrl) throws NoSuchAlgorithmException {
         // Append timestamp so same URL generates different codes
         String input = originalUrl + Instant.now().toEpochMilli();
         byte[] hash = sha256(input);

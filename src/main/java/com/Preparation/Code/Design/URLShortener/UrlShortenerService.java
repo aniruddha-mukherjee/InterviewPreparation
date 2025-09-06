@@ -1,5 +1,6 @@
 package com.Preparation.Code.Design.URLShortener;
 
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -18,7 +19,7 @@ public class UrlShortenerService {
     }
 
 
-    public String shortenUrl(String longUrl) throws IllegalArgumentException {
+    public String shortenUrl(String longUrl) throws IllegalArgumentException, NoSuchAlgorithmException {
         String shortUrl = urlGenerator.generate(longUrl);
         return shortenUrl(longUrl, shortUrl, LocalDateTime.now(), DEFAULT_EXPIRY_TIME_IN_HOURS);
     }
@@ -46,7 +47,7 @@ public class UrlShortenerService {
     }
 
     // Bulk shorten
-    public Map<String, String> bulkShorten(List<String> urls) {
+    public Map<String, String> bulkShorten(List<String> urls) throws NoSuchAlgorithmException {
         Map<String, String> result = new HashMap<>();
         for (String url : urls) {
             result.put(url, shortenUrl(url));
