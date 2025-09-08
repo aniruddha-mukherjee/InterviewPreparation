@@ -2,72 +2,46 @@ package com.Preparation.Code.Design.Experimentation;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class FeatureFlagServiceTest {
 
     @Test
     public void basicTest() {
-        FeatureFlagService featureFlagService = FeatureFlagService.getInstance();
-
-        FeatureFlag newUIFeatureFlag = new FeatureFlag(
-                "UI_V2",
-                false,
-                95,
-                Map.of(
-                        "support", new UserOverride(UserOverride.OverrideType.FORCE_ON),
-                        "hv_customer_US", new UserOverride(UserOverride.OverrideType.FORCE_OFF)
-                ),
-                List.of(
-                        new GeoRolloutStrategy(Set.of("US"), 50),
-                        new GeoRolloutStrategy(Set.of("India"), 10)
-                )
+        Variant variant1 = new Variant("oldUI", 50);
+        Variant variant2 = new Variant("newUI", 50);
+        // create enabledVariants that split enabled cohort 50/50
+        List<Variant> enabledVariants = Arrays.asList(
+                variant1,
+                variant2
         );
 
-        featureFlagService.registerFlag(newUIFeatureFlag);
+        Map<String, UserOverride> overrides = new HashMap<>();
 
-        FeatureFlag newBackendFeatureFlag = new FeatureFlag(
-                "Backend_V2",
-                false,
-                95,
-                Map.of(
-                        "support", new UserOverride(UserOverride.OverrideType.FORCE_ON),
-                        "hv_customer_IN", new UserOverride(UserOverride.OverrideType.FORCE_OFF)
-                ),
-                List.of(
-                        new GeoRolloutStrategy(Set.of("India"), 50),
-                        new GeoRolloutStrategy(Set.of("US"), 10)
-                )
+        overrides.put("user-123", new UserOverride(variant2));
+        List<ITargetingStrategy> rules = Collections.emptyList();
+
+// enabledPercentage = 50 (turn off 50% first); defaultVariantId = "off"
+        FeatureFlag f = new FeatureFlag(
+                "ui-experiment",
+                 false,
+                 50,
+                overrides,
+                rules,
+                enabledVariants
         );
+        FeatureFlagService.getInstance().registerFlag(f);
 
-        featureFlagService.registerFlag(newUIFeatureFlag);
+        User user = new User("user-123", "US");
+        String variantName = FeatureFlagService.getInstance().getVariant("ui-experiment", user); // "off" | "oldUI" | "newUI"
 
-        User user_US = new User("u1","US");
+        assertEquals("newUI", variantName);
 
-        User support_in = new User("support", "India");
+        User user2 = new User("sas", "US");
+        String variantName2 = FeatureFlagService.getInstance().getVariant("ui-experiment", user2); // "off" | "oldUI" | "newUI"
+        assertEquals("oldUI", variantName2);
 
-        User hv_customer_US = new User("hv_customer_US", "US");
-
-        User hv_customer_IN = new User("hv_customer_IN", "India");
-
-        User user_India = new User("u2","India");
-
-
-        assertTrue(featureFlagService.isFeatureEnabled("UI_V2", user_US));
-        assertTrue(featureFlagService.isFeatureEnabled("UI_V2", support_in));
-        assertFalse(featureFlagService.isFeatureEnabled("UI_V2", hv_customer_US));
-        assertFalse(featureFlagService.isFeatureEnabled("UI_V2", hv_customer_IN));
-        assertFalse(featureFlagService.isFeatureEnabled("UI_V2", user_India));
-
-        assertFalse(featureFlagService.isFeatureEnabled("UI_V2", user_US));
-        assertTrue(featureFlagService.isFeatureEnabled("Backend_V2", support_in));
-        assertFalse(featureFlagService.isFeatureEnabled("Backend_V2", hv_customer_US));
-        assertFalse(featureFlagService.isFeatureEnabled("Backend_V2", hv_customer_IN));
-        assertTrue(featureFlagService.isFeatureEnabled("UI_V2", user_India));
     }
 }

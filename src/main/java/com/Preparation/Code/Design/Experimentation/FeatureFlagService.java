@@ -27,12 +27,10 @@ public class FeatureFlagService {
         featureFlags.compute(featureFlag.getName(), (k, old) -> featureFlag);
     }
 
-    public boolean isFeatureEnabled(String featureName, User user) {
+    public String getVariant(String featureName, User user) {
         FeatureFlag featureFlag =  this.featureFlags.get(featureName);
         if (featureFlag != null)
-            return featureFlag.evaluateUser(user);
-
-        return false;
-
+            return featureFlag.getVariant(user);
+        return null;
     }
 }

@@ -97,7 +97,7 @@ public class FeatureFlag implements IFeatureFlag {
         }
 
         if (enabledForUser) {
-            int bucketVariant = Math.floorMod(this.name + ":" + user.getId().hashCode(), 100);
+            int bucketVariant = Math.floorMod((this.name + ":" + user.getId()).hashCode(), 100);
             int cumulativeSum = 0;
             for (Variant variant : this.variants) {
                 cumulativeSum += variant.getWeightInPercentage();
